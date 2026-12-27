@@ -11,19 +11,40 @@ class DirectorJustificacionController extends Controller
 {
     public function index(Request $request)
     {
-        $estado = $request->estado;
+        $estadoInput = trim((string) $request->get('estado', ''));
+        $estadoActivo = strtolower($estadoInput) === 'todos' ? '' : $estadoInput;
+
+        $countsBase = Justificacion::query()
+            ->when($request->filled('fecha'), function ($q) use ($request) {
+                $q->whereHas('asistencia', function ($sub) use ($request) {
+                    $sub->whereDate('fecha', $request->fecha);
+                });
+            });
+
+        $rawCounts = (clone $countsBase)
+            ->selectRaw('LOWER(estado) as estado_key, COUNT(*) as total')
+            ->groupByRaw('LOWER(estado)')
+            ->pluck('total', 'estado_key');
+
+        $counts = [
+            'Pendiente' => (int) ($rawCounts['pendiente'] ?? 0),
+            'Aprobado' => (int) ($rawCounts['aprobado'] ?? 0),
+            'Rechazado' => (int) ($rawCounts['rechazado'] ?? 0),
+        ];
+        $counts['Todos'] = array_sum($counts);
 
         $justificaciones = Justificacion::with(['asistencia.docente', 'revision'])
-            ->when($estado, fn ($q) => $q->where('estado', $estado))
+            ->when($estadoActivo !== '', fn ($q) => $q->whereRaw('LOWER(estado) = ?', [strtolower($estadoActivo)]))
             ->when($request->filled('fecha'), function ($q) use ($request) {
                 $q->whereHas('asistencia', function ($sub) use ($request) {
                     $sub->whereDate('fecha', $request->fecha);
                 });
             })
+            ->orderByRaw("CASE WHEN LOWER(estado) = 'pendiente' THEN 1 WHEN LOWER(estado) = 'aprobado' THEN 2 ELSE 3 END")
             ->orderBy('fecha_envio', 'desc')
             ->get();
 
-        return view('director.justificaciones', compact('justificaciones'));
+        return view('director.justificaciones', compact('justificaciones', 'counts', 'estadoActivo'));
     }
 
     public function resolver(Request $request, $id)
@@ -59,10 +80,17 @@ class DirectorJustificacionController extends Controller
 
     public function exportarPDF(Request $request)
     {
-        $estado = $request->estado;
+        $estado = trim((string) $request->get('estado', ''));
+        $estadoActivo = strtolower($estado) === 'todos' ? '' : $estado;
 
         $justificaciones = Justificacion::with(['asistencia.docente', 'revision'])
-            ->when($estado, fn ($q) => $q->where('estado', $estado))
+            ->when($estadoActivo !== '', fn ($q) => $q->whereRaw('LOWER(estado) = ?', [strtolower($estadoActivo)]))
+            ->when($request->filled('fecha'), function ($q) use ($request) {
+                $q->whereHas('asistencia', function ($sub) use ($request) {
+                    $sub->whereDate('fecha', $request->fecha);
+                });
+            })
+            ->orderByRaw("CASE WHEN LOWER(estado) = 'pendiente' THEN 1 WHEN LOWER(estado) = 'aprobado' THEN 2 ELSE 3 END")
             ->orderBy('fecha_envio', 'desc')
             ->get();
 

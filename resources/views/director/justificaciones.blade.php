@@ -1,175 +1,232 @@
 @extends('layouts.app')
 
+@section('title', 'Revisión de Justificaciones')
+
 @section('content')
-    <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="pg-wrap">
 
         {{-- ENCABEZADO --}}
-        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-8">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-800">Revisión de Justificaciones</h2>
-                <p class="text-sm text-gray-500">Evaluación académica de inasistencias y tardanzas registradas</p>
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div class="pg-title">
+                <div class="pg-icon" style="background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="pg-h1">Revisión de Justificaciones</h1>
+                    <p class="pg-sub">Prioridad operativa: solicitudes pendientes primero para resolución de Dirección</p>
+                </div>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <button id="btn-export-excel-just" class="pg-btn-export-excel">
-                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 13h8M8 17h5"/>
+                    </svg>
                     Exportar Excel
                 </button>
                 <a href="{{ route('director.justificaciones.exportar-pdf', request()->query()) }}" class="pg-btn-export-xl">
-                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8l-6-6H6a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
                     Exportar PDF
                 </a>
             </div>
         </div>
 
-        {{-- FILTRO --}}
-        <div class="mb-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        {{-- PESTAÑAS SEGMENTADAS CON CONTADORES REALES + FILTRO FECHA --}}
+        @php
+            $currentTab = strtolower($estadoActivo ?? '');
+            $fechaQuery = request()->filled('fecha') ? ['fecha' => request('fecha')] : [];
+            $tabs = [
+                ['key' => 'pendiente', 'label' => 'Pendientes', 'count' => $counts['Pendiente'] ?? 0, 'param' => 'Pendiente'],
+                ['key' => 'aprobado', 'label' => 'Aprobados', 'count' => $counts['Aprobado'] ?? 0, 'param' => 'Aprobado'],
+                ['key' => 'rechazado', 'label' => 'Rechazados', 'count' => $counts['Rechazado'] ?? 0, 'param' => 'Rechazado'],
+                ['key' => '', 'label' => 'Todos', 'count' => $counts['Todos'] ?? 0, 'param' => null],
+            ];
+        @endphp
 
-                {{-- ESTADO --}}
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">
-                        Estado
-                    </label>
-                    <select name="estado" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700
-                    focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:outline-none">
-                        <option value="">Todos</option>
-                        <option value="Pendiente" {{ request('estado') == 'Pendiente' ? 'selected' : '' }}>Pendiente</option>
-                        <option value="Aprobado" {{ request('estado') == 'Aprobado' ? 'selected' : '' }}>Aprobado</option>
-                        <option value="Rechazado" {{ request('estado') == 'Rechazado' ? 'selected' : '' }}>Rechazado</option>
-                    </select>
-                </div>
+        <div class="mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 w-fit" role="tablist" aria-label="Filtrar justificaciones por estado">
+                @foreach($tabs as $tab)
+                    @php
+                        $isActive = $currentTab === $tab['key'];
+                        $tabUrl = route('director.justificaciones', array_filter(array_merge($fechaQuery, $tab['param'] ? ['estado' => $tab['param']] : [])));
+                    @endphp
+                    <a href="{{ $tabUrl }}"
+                       role="tab"
+                       aria-selected="{{ $isActive ? 'true' : 'false' }}"
+                       class="inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $isActive ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80' : 'text-slate-600 hover:text-slate-900' }}">
+                        <span>{{ $tab['label'] }}</span>
+                        <span class="rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums {{ $isActive ? ($tab['key'] === 'pendiente' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700') : 'bg-slate-200/70 text-slate-600' }}">
+                            {{ $tab['count'] }}
+                        </span>
+                    </a>
+                @endforeach
+            </div>
 
-                {{-- FECHA --}}
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">
-                        Fecha de asistencia
-                    </label>
-                    <input type="date" name="fecha" value="{{ request('fecha') }}" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700
-                    focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:outline-none">
-                </div>
-
-                {{-- BOTÓN FILTRAR --}}
-                <div>
-                    <button type="submit" class="w-full bg-orange-500 text-white px-4 py-2 rounded-xl
-                    hover:bg-orange-600 font-bold text-sm transition cursor-pointer">
-                        Filtrar
-                    </button>
-                </div>
-
-                {{-- BOTÓN LIMPIAR --}}
-                @if(request()->filled('estado') || request()->filled('fecha'))
-                    <div>
-                        <a href="{{ route('director.justificaciones') }}" class="w-full inline-block text-center bg-slate-100 border border-slate-200 text-slate-700 px-4 py-2
-                        rounded-xl hover:bg-slate-200 font-bold text-sm transition">
-                            Limpiar
-                        </a>
-                    </div>
+            <form method="GET" action="{{ route('director.justificaciones') }}" class="flex flex-wrap items-center gap-2">
+                @if(!empty($estadoActivo))
+                    <input type="hidden" name="estado" value="{{ $estadoActivo }}">
                 @endif
-
+                <label for="filtro-fecha-just" class="text-xs font-medium text-slate-500">Fecha asistencia</label>
+                <input id="filtro-fecha-just"
+                       type="date"
+                       name="fecha"
+                       value="{{ request('fecha') }}"
+                       class="pg-input"
+                       onchange="this.form.submit()">
+                @if(request()->filled('fecha') || !empty($estadoActivo))
+                    <a href="{{ route('director.justificaciones') }}" class="pg-btn-clear">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Limpiar
+                    </a>
+                @endif
             </form>
         </div>
 
-
         {{-- LISTADO --}}
-        <div class="space-y-6">
-
+        <div class="space-y-4">
             @forelse($justificaciones as $j)
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                @php
+                    $docente = $j->asistencia?->docente;
+                    $estadoLower = strtolower((string) $j->estado);
+                    $estadoBadge = match($estadoLower) {
+                        'pendiente' => ['wrap' => 'bg-amber-50 text-amber-800 border-amber-200', 'dot' => 'bg-amber-500'],
+                        'aprobado'  => ['wrap' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500'],
+                        'rechazado' => ['wrap' => 'bg-rose-50 text-rose-700 border-rose-200', 'dot' => 'bg-rose-500'],
+                        default     => ['wrap' => 'bg-slate-50 text-slate-700 border-slate-200', 'dot' => 'bg-slate-400'],
+                    };
+                    $asistEst = strtoupper((string) ($j->asistencia?->estado_asist ?? ''));
+                    $asistBadge = match($asistEst) {
+                        'PUNTUAL'     => 'badge-green',
+                        'TARDANZA'    => 'badge-yellow',
+                        'FALTA'       => 'badge-red',
+                        'JUSTIFICADO' => 'badge-blue',
+                        default       => 'badge-gray',
+                    };
+                @endphp
+
+                <article class="rounded-xl border border-slate-200 bg-white shadow-2xs overflow-hidden {{ $estadoLower === 'pendiente' ? 'border-l-4 border-l-amber-400' : '' }}">
 
                     {{-- HEADER TARJETA --}}
-                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-                        <div>
-                            <p class="font-bold text-slate-900">
-                                {{ $j->asistencia->docente->nombres ?? '—' }} {{ $j->asistencia->docente->apellidos ?? '' }}
-                            </p>
-                            <p class="text-xs text-slate-500">
-                                DNI: {{ $j->asistencia->docente->dni ?? '—' }} · Fecha de envío:
-                                {{ \Carbon\Carbon::parse($j->fecha_envio)->format('d/m/Y H:i') }}
-                            </p>
+                    <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-4 border-b border-slate-100">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            @if($docente?->foto_url)
+                                <img src="{{ $docente->foto_url }}"
+                                     alt="{{ $docente->nombre_completo }}"
+                                     class="h-10 w-10 rounded-lg object-cover border border-slate-200 shrink-0"
+                                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                                <div class="pg-avatar-initials h-10 w-10 rounded-lg" style="display:none;">
+                                    {{ $docente->iniciales }}
+                                </div>
+                            @else
+                                <div class="pg-avatar-initials h-10 w-10 rounded-lg">
+                                    {{ $docente?->iniciales ?? '??' }}
+                                </div>
+                            @endif
+
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm font-bold text-slate-900 truncate">
+                                        {{ $docente?->nombres ?? '—' }} {{ $docente?->apellidos ?? '' }}
+                                    </h3>
+                                    @if($docente?->cargo)
+                                        <span class="badge {{ strtolower($docente->cargo) === 'docente' ? 'badge-orange' : 'badge-purple' }}">
+                                            {{ ucfirst($docente->cargo) }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    DNI {{ $docente?->dni ?? '—' }}
+                                    <span class="mx-1.5 text-slate-300">·</span>
+                                    Enviado {{ \Carbon\Carbon::parse($j->fecha_envio)->format('d/m/Y H:i') }}
+                                </p>
+                            </div>
                         </div>
 
-                        {{-- ESTADO --}}
-                        @php
-                            $estadoClasses = [
-                                'Pendiente' => 'bg-yellow-100 text-yellow-700',
-                                'Aprobado' => 'bg-green-100 text-green-700',
-                                'Rechazado' => 'bg-red-100 text-red-700'
-                            ];
-                        @endphp
-
-                        <span
-                            class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold {{ $estadoClasses[$j->estado] ?? '' }}">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold {{ $estadoBadge['wrap'] }}">
+                            <span class="h-1.5 w-1.5 rounded-full {{ $estadoBadge['dot'] }}"></span>
                             {{ $j->estado }}
                         </span>
                     </div>
 
                     {{-- CONTENIDO --}}
-                    <div class="grid md:grid-cols-2 gap-6 px-6 py-5 text-sm">
-
-                        {{-- DATOS DEL ESTUDIANTE --}}
-                        <div>
-                            <h4 class="font-semibold text-gray-700 mb-2">Datos del personal</h4>
-                            <ul class="text-gray-600 space-y-1">
-                                <li><strong>Fecha asistencia:</strong>
-                                    {{ \Carbon\Carbon::parse($j->asistencia->fecha)->format('d/m/Y') }}</li>
-                                <li><strong>Hora escaneo:</strong>
-                                    {{ $j->asistencia->hora_escaneo ? \Carbon\Carbon::parse($j->asistencia->hora_escaneo)->format('H:i:s') : '—' }}</li>
-                                <li><strong>Estado registrado:</strong> {{ $j->asistencia->estado_asist }}</li>
-                            </ul>
+                    <div class="grid md:grid-cols-12 gap-5 px-5 py-4 text-sm">
+                        <div class="md:col-span-4 space-y-2">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Registro de asistencia</p>
+                            <dl class="space-y-1.5 text-xs text-slate-600">
+                                <div class="flex items-center justify-between gap-2">
+                                    <dt class="text-slate-500">Fecha</dt>
+                                    <dd class="font-semibold text-slate-800">{{ $j->asistencia ? \Carbon\Carbon::parse($j->asistencia->fecha)->format('d/m/Y') : '—' }}</dd>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <dt class="text-slate-500">Hora escaneo</dt>
+                                    <dd class="font-semibold text-slate-800 tabular-nums">{{ $j->asistencia?->hora_escaneo ? \Carbon\Carbon::parse($j->asistencia->hora_escaneo)->format('H:i:s') : 'Sin marcación' }}</dd>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <dt class="text-slate-500">Estado original</dt>
+                                    <dd><span class="badge {{ $asistBadge }}">{{ ucfirst(strtolower($asistEst ?: 'N/A')) }}</span></dd>
+                                </div>
+                            </dl>
                         </div>
 
-                        {{-- MOTIVO --}}
-                        <div>
-                            <h4 class="font-semibold text-gray-700 mb-2">Motivo de la justificación</h4>
-                            <p class="text-gray-600 leading-relaxed">{{ $j->motivo }}</p>
+                        <div class="md:col-span-8 space-y-2.5 md:border-l md:border-slate-100 md:pl-5">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Motivo declarado</p>
+                            <p class="text-sm text-slate-700 leading-relaxed">{{ $j->motivo }}</p>
 
                             @if($j->ruta_archivo && Str::startsWith($j->ruta_archivo, ['http://', 'https://']))
-                                <a href="{{ $j->ruta_archivo }}" target="_blank"
-                                    class="inline-flex items-center gap-2 mt-3 text-orange-600 hover:underline text-sm">
+                                <a href="{{ $j->ruta_archivo }}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 underline underline-offset-4 hover:text-orange-600">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+                                    </svg>
                                     Ver documento adjunto
                                 </a>
                             @elseif($j->ruta_archivo)
-                                <p class="mt-3 text-xs text-slate-500 italic">
-                                    Adjunto registrado: {{ basename($j->ruta_archivo) }} (vista previa deshabilitada en modo demo)
+                                <p class="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+                                    </svg>
+                                    Adjunto: {{ basename($j->ruta_archivo) }} (vista previa deshabilitada en modo demo)
                                 </p>
                             @endif
 
                             @if($j->revision && !empty($j->revision->observacion))
-                                <div class="mt-4 p-3 bg-gray-100 rounded-md text-gray-700 text-sm border-l-4 border-gray-300">
-                                    <strong>Comentario del Director:</strong>
-                                    <p class="mt-1">{{ $j->revision->observacion }}</p>
-                                </div>
-                            @else
-                                <div class="mt-4 p-3 bg-red-100 rounded-md text-gray-700 text-sm border-l-4 border-red-400">
-                                    <p class="mt-1 text-red-700 italic">Sin comentario u observación</p>
+                                <div class="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+                                    <span class="font-semibold text-slate-900">Resolución de Dirección:</span>
+                                    <p class="mt-0.5 leading-relaxed text-slate-600">{{ $j->revision->observacion }}</p>
                                 </div>
                             @endif
                         </div>
-
                     </div>
 
-                    {{-- ACCIONES --}}
-                    @if($j->estado === 'Pendiente')
-                        <div class="bg-slate-50 px-6 py-4 border-t border-slate-100">
+                    {{-- BLOQUE DE REVISIÓN COMPACTO (solo para solicitudes Pendientes) --}}
+                    @if($estadoLower === 'pendiente')
+                        <div class="border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
                             <form method="POST" action="{{ route('director.justificaciones.resolver', $j->id_justificacion) }}"
-                                class="space-y-4">
+                                  class="flex flex-col sm:flex-row sm:items-end gap-3">
                                 @csrf
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">
-                                        Observación del Director (obligatoria)
-                                    </label>
-                                    <textarea name="observacion" required rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm
-                                        focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:outline-none"></textarea>
+                                <div class="flex-1 min-w-0">
+                                    <label for="obs-{{ $j->id_justificacion }}" class="sr-only">Observación de Dirección</label>
+                                    <textarea id="obs-{{ $j->id_justificacion }}"
+                                              name="observacion"
+                                              required
+                                              rows="1"
+                                              placeholder="Escribe una observación de Dirección para resolver esta solicitud..."
+                                              class="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/5 transition"></textarea>
                                 </div>
-
-                                <div class="flex justify-end gap-3">
-                                    <button name="accion" value="rechazar"
-                                        class="px-4 py-2 rounded-xl text-sm bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold cursor-pointer transition">
+                                <div class="flex items-center justify-end gap-2 shrink-0">
+                                    <button type="submit" name="accion" value="rechazar"
+                                            class="h-9 rounded-lg bg-transparent px-3.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 transition cursor-pointer">
                                         Rechazar
                                     </button>
-
-                                    <button name="accion" value="aprobar"
-                                        class="px-4 py-2 rounded-xl text-sm bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer transition">
+                                    <button type="submit" name="accion" value="aprobar"
+                                            class="h-9 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white shadow-2xs hover:bg-slate-800 transition cursor-pointer">
                                         Aprobar
                                     </button>
                                 </div>
@@ -177,13 +234,13 @@
                         </div>
                     @endif
 
-                </div>
+                </article>
             @empty
-                <div class="bg-white rounded-lg shadow p-6 text-center text-gray-500">
-                    No hay justificaciones según el filtro seleccionado.
+                <div class="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+                    <p class="text-sm font-semibold text-slate-700">No hay justificaciones para este filtro</p>
+                    <p class="mt-1 text-xs text-slate-500">Prueba cambiando de pestaña o limpiando la fecha seleccionada.</p>
                 </div>
             @endforelse
-
         </div>
 
         {{-- TABLA OCULTA para exportación DataTables --}}
@@ -215,6 +272,7 @@
         </table>
 
     </div>
+
     @push('scripts')
         <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
         <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
