@@ -200,7 +200,7 @@
             </div>
             <blockquote id="obsModalTexto" class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700"></blockquote>
             <div class="mt-5 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeObsModal()" class="pg-btn-export-excel">Cerrar</button>
+                <button type="button" onclick="closeObsModal()" class="pg-btn-secondary">Cerrar</button>
                 <a id="obsModalLink" href="#" class="pg-btn-new">Ver detalle completo →</a>
             </div>
         </div>
@@ -243,7 +243,7 @@
 
                 {{-- Footer con botones --}}
                 <div class="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-slate-100">
-                    <button type="button" onclick="closeJustificacionModal()" class="pg-btn-export-excel">
+                    <button type="button" onclick="closeJustificacionModal()" class="pg-btn-secondary">
                         Cancelar
                     </button>
                     <button type="submit" class="inline-flex h-9 items-center rounded-lg bg-orange-500 hover:bg-orange-600 px-4 text-xs font-semibold text-white cursor-pointer transition-colors">

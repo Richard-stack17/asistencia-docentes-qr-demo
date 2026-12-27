@@ -188,7 +188,7 @@
             </div>
             <blockquote id="obsModalTexto" class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700"></blockquote>
             <div class="mt-5 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeObsModal()" class="pg-btn-export-excel">Cerrar</button>
+                <button type="button" onclick="closeObsModal()" class="pg-btn-secondary">Cerrar</button>
                 <a id="obsModalLink" href="#" class="pg-btn-new">Ver detalle completo →</a>
             </div>
         </div>

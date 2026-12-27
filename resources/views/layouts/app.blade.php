@@ -512,14 +512,15 @@
             color: #0f172a;
         }
 
+        .pg-btn-secondary,
         .pg-btn-export-xl,
         .pg-btn-export-excel {
             height: 2.25rem;
-            padding: 0 .875rem;
+            padding: 0 .9rem;
             font-size: .8125rem;
-            font-weight: 500;
+            font-weight: 600;
             line-height: 1;
-            border-radius: .5rem;
+            border-radius: .55rem;
             border: 1px solid #e2e8f0;
             background: #ffffff;
             color: #334155 !important;
@@ -532,21 +533,54 @@
             flex-shrink: 0;
             font-family: 'Plus Jakarta Sans', sans-serif;
             box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
-            transition: background .15s, border-color .15s, color .15s;
+            transition: background .15s, border-color .15s, color .15s, transform .15s, box-shadow .15s;
         }
 
-        .pg-btn-export-xl:hover,
-        .pg-btn-export-excel:hover {
+        .pg-btn-secondary:hover {
             background: #f8fafc;
             border-color: #cbd5e1;
             color: #0f172a !important;
         }
 
-        .pg-btn-export-xl svg,
+        .pg-btn-export-excel {
+            background: #ecfdf5;
+            border-color: #6ee7b7;
+            color: #047857 !important;
+        }
+
+        .pg-btn-export-excel:hover {
+            background: #d1fae5;
+            border-color: #34d399;
+            color: #065f46 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px -2px rgba(16, 185, 129, .24);
+        }
+
         .pg-btn-export-excel svg {
             width: 16px;
             height: 16px;
-            color: #64748b;
+            color: #059669;
+            flex-shrink: 0;
+        }
+
+        .pg-btn-export-xl {
+            background: #fff1f2;
+            border-color: #fda4af;
+            color: #be123c !important;
+        }
+
+        .pg-btn-export-xl:hover {
+            background: #ffe4e6;
+            border-color: #fb7185;
+            color: #9f1239 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px -2px rgba(225, 29, 72, .22);
+        }
+
+        .pg-btn-export-xl svg {
+            width: 16px;
+            height: 16px;
+            color: #e11d48;
             flex-shrink: 0;
         }
 

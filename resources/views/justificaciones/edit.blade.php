@@ -136,7 +136,7 @@
                             </div>
 
                             <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-slate-100">
-                                <button type="button" onclick="abrirModal('modal-cancelar')" class="pg-btn-export-excel">
+                                <button type="button" onclick="abrirModal('modal-cancelar')" class="pg-btn-secondary">
                                     Cancelar
                                 </button>
                                 <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-lg bg-orange-500 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-orange-600 cursor-pointer">
@@ -227,7 +227,7 @@
                 </div>
             </div>
             <div class="mt-5 flex items-center justify-end gap-2">
-                <button type="button" onclick="cerrarModal('modal-cancelar')" class="pg-btn-export-excel">Seguir editando</button>
+                <button type="button" onclick="cerrarModal('modal-cancelar')" class="pg-btn-secondary">Seguir editando</button>
                 <a href="{{ route('asistencias.personal') }}" class="pg-btn-new">Sí, salir</a>
             </div>
         </div>
@@ -249,7 +249,7 @@
                 </div>
             </div>
             <div class="mt-5 flex items-center justify-end gap-2">
-                <button type="button" onclick="cerrarModal('modal-eliminar')" class="pg-btn-export-excel">Cancelar</button>
+                <button type="button" onclick="cerrarModal('modal-eliminar')" class="pg-btn-secondary">Cancelar</button>
                 <form method="POST" action="{{ route('justificaciones.destroy', $justificacion->id_justificacion) }}" class="m-0">
                     @csrf
                     @method('DELETE')

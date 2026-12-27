@@ -101,7 +101,7 @@
                         </div>
 
                         <div class="flex items-center justify-end gap-2.5 pt-5 border-t border-slate-100">
-                            <a href="{{ route('asistencias.personal') }}" class="pg-btn-export-excel">
+                            <a href="{{ route('asistencias.personal') }}" class="pg-btn-secondary">
                                 Cancelar
                             </a>
                             <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-lg bg-orange-500 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-orange-600 cursor-pointer">
