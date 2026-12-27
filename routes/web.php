@@ -26,6 +26,7 @@ Route::post('/login', [AuthWebController::class, 'login'])
 
 Route::post('/demo-login/{role}', [AuthWebController::class, 'demoLogin'])
     ->whereIn('role', ['director', 'auxiliar'])
+    ->middleware('throttle:20,1')
     ->name('demo.login');
 
 Route::post('/logout', [AuthWebController::class, 'logout'])
@@ -59,8 +60,10 @@ Route::middleware(['session.auth', 'role:director,administrador'])->group(functi
     Route::get('/docentes/exito/{id}', [DocenteController::class, 'exito'])
         ->name('docentes.exito');
     Route::get('/docentes-exportar-pdf', [DocenteController::class, 'exportarPDF'])
+        ->middleware('throttle:20,1')
         ->name('docentes.exportar-pdf');
     Route::get('/docentes/pdf/{id}', [DocenteController::class, 'generarPDF'])
+        ->middleware('throttle:20,1')
         ->name('docentes.pdf');
     Route::get('/docentes/{id}', [DocenteController::class, 'show'])
         ->name('docentes.show');
@@ -74,6 +77,7 @@ Route::middleware(['session.auth', 'role:director,administrador'])->group(functi
     Route::get('/auditorias', [AuditoriaController::class, 'index'])
         ->name('auditorias.index');
     Route::get('/auditorias/exportar-pdf', [AuditoriaController::class, 'exportarPDF'])
+        ->middleware('throttle:20,1')
         ->name('auditorias.exportar-pdf');
     Route::get('/auditorias/{id}', [AuditoriaController::class, 'show'])
         ->name('auditorias.show');
@@ -84,6 +88,7 @@ Route::middleware(['session.auth', 'role:director,administrador'])->group(functi
     Route::get('/director/justificaciones', [DirectorJustificacionController::class, 'index'])
         ->name('director.justificaciones');
     Route::get('/director/justificaciones/exportar-pdf', [DirectorJustificacionController::class, 'exportarPDF'])
+        ->middleware('throttle:20,1')
         ->name('director.justificaciones.exportar-pdf');
     Route::post('/director/justificaciones/{id}/resolver', [DirectorJustificacionController::class, 'resolver'])
         ->name('director.justificaciones.resolver');
@@ -108,6 +113,7 @@ Route::middleware(['session.auth', 'role:director,administrador'])->group(functi
     Route::get('/metricas-personal', [DashboardTesisController::class, 'metricas'])
         ->name('dashboard.metricas');
     Route::get('/metricas-personal/exportar-pdf', [DashboardTesisController::class, 'exportarPDF'])
+        ->middleware('throttle:20,1')
         ->name('dashboard.metricas.export-pdf');
     Route::get('/metricas-personal/exportar-excel', [DashboardTesisController::class, 'exportarExcel'])
         ->name('dashboard.metricas.export-excel');
@@ -117,6 +123,7 @@ Route::middleware(['session.auth', 'role:director,administrador'])->group(functi
     Route::get('/dashboard-individual/{id_docente}', [DashboardIndividualController::class, 'show'])
         ->name('dashboard.individual');
     Route::get('/dashboard-individual/{id_docente}/pdf', [DashboardIndividualController::class, 'generarPDF'])
+        ->middleware('throttle:20,1')
         ->name('dashboard.individual.pdf');
 });
 
@@ -135,6 +142,7 @@ Route::middleware(['session.auth', 'role:auxiliar,estacion_escaneo'])->group(fun
     Route::get('/asistencia/escanear', [AsistenciaController::class, 'escanear'])
         ->name('asistencia.escanear');
     Route::post('/asistencia/registrar', [AsistenciaController::class, 'registrar'])
+        ->middleware('throttle:20,1')
         ->name('asistencia.registrar');
     Route::get('/asistencia/exitosa/{id}', [AsistenciaController::class, 'exitosa'])
         ->name('asistencia.exitosa');
@@ -165,5 +173,6 @@ Route::middleware(['session.auth', 'role:auxiliar,docente'])->group(function () 
 // Exportar PDF de asistencias (auxiliar + director + administrador)
 Route::middleware(['session.auth', 'role:auxiliar,director,administrador'])->group(function () {
     Route::get('/asistencias/exportar-pdf', [AsistenciaController::class, 'exportarPDF'])
+        ->middleware('throttle:20,1')
         ->name('asistencias.exportar-pdf');
 });
