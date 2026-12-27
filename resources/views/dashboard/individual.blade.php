@@ -371,14 +371,11 @@
                     </div>
 
                     <a href="{{ route('dashboard.individual.pdf', ['id_docente' => $docente->id_docente, 'mes' => $mes, 'year' => $year]) }}"
-                       class="btn-report bg-rose-600 hover:bg-rose-700 shadow-lg shadow-rose-200">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                       class="pg-btn-export-xl">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8l-6-6H6a2 2 0 00-2 2v14a2 2 0 002 2z" />
                         </svg>
-                        Exportar Reporte PDF
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4-4 4-4-4m4-4v12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        Exportar PDF
                     </a>
                 </div>
             </div>

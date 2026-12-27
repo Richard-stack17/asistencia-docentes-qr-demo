@@ -440,40 +440,50 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: .6rem;
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid #e2e8f0;
+            gap: .5rem;
+            padding: .875rem 1.125rem;
+            border-bottom: 1px solid #f1f5f9;
         }
 
         .pg-select,
         .pg-input {
-            background: #f8fafc;
+            height: 2.25rem;
+            background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: .65rem;
-            padding: .45rem .9rem;
-            font-size: .75rem;
-            font-weight: 700;
+            border-radius: .5rem;
+            padding: 0 .7rem;
+            font-size: .78rem;
+            font-weight: 500;
             color: #334155;
             outline: none;
             font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+            transition: border-color .15s, box-shadow .15s;
         }
 
         .pg-select:focus,
         .pg-input:focus {
-            border-color: #f97316;
+            border-color: #94a3b8;
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, .05);
             background: #fff;
         }
 
         .pg-btn-filter {
+            height: 2.25rem;
             background: #f97316;
             color: #fff;
-            border: none;
-            border-radius: .65rem;
-            padding: .48rem 1.1rem;
-            font-size: .75rem;
-            font-weight: 800;
+            border: 1px solid transparent;
+            border-radius: .5rem;
+            padding: 0 .95rem;
+            font-size: .8125rem;
+            font-weight: 600;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
             font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
             transition: background .15s;
         }
 
@@ -482,73 +492,82 @@
         }
 
         .pg-btn-clear {
-            color: #ea580c;
-            font-size: .72rem;
-            font-weight: 700;
+            height: 2.25rem;
+            color: #64748b;
+            font-size: .78rem;
+            font-weight: 500;
+            padding: 0 .6rem;
+            border-radius: .5rem;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: .3rem;
+            gap: .35rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background .15s, color .15s;
         }
 
-        .pg-btn-export-xl {
-            background: linear-gradient(135deg, #f97316, #ea580c);
-            color: #fff !important;
-            border: 1px solid transparent;
-            border-radius: .75rem;
-            padding: .52rem 1.1rem;
-            font-size: .75rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: .4rem;
-            text-decoration: none;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            box-shadow: 0 4px 12px rgba(249, 115, 22, .22);
-            transition: opacity .15s, transform .15s;
+        .pg-btn-clear:hover {
+            background: #f1f5f9;
+            color: #0f172a;
         }
 
-        .pg-btn-export-xl:hover {
-            opacity: .95;
-            transform: translateY(-1px);
-        }
-
+        .pg-btn-export-xl,
         .pg-btn-export-excel {
-            background: #fff;
-            border: 1.5px solid #10b981;
-            color: #059669 !important;
-            border-radius: .75rem;
-            padding: .5rem 1.1rem;
-            font-size: .75rem;
-            font-weight: 800;
+            height: 2.25rem;
+            padding: 0 .875rem;
+            font-size: .8125rem;
+            font-weight: 500;
+            line-height: 1;
+            border-radius: .5rem;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #334155 !important;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: .4rem;
+            gap: .45rem;
             text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            transition: background .15s;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+            transition: background .15s, border-color .15s, color .15s;
         }
 
+        .pg-btn-export-xl:hover,
         .pg-btn-export-excel:hover {
-            background: #ecfdf5;
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: #0f172a !important;
+        }
+
+        .pg-btn-export-xl svg,
+        .pg-btn-export-excel svg {
+            width: 16px;
+            height: 16px;
+            color: #64748b;
+            flex-shrink: 0;
         }
 
         .pg-btn-new {
+            height: 2.25rem;
             background: #0f172a;
             color: #fff !important;
             border: 1px solid #0f172a;
-            border-radius: .75rem;
-            padding: .52rem 1.1rem;
-            font-size: .75rem;
-            font-weight: 800;
+            border-radius: .5rem;
+            padding: 0 .95rem;
+            font-size: .8125rem;
+            font-weight: 600;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: .4rem;
+            white-space: nowrap;
+            flex-shrink: 0;
             font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
             transition: background .15s;
         }
 
@@ -785,13 +804,15 @@
 
 @php
     $isPublicLanding = !session('usuario_id') && request()->is('/');
+    $isAuthenticatedHome = (bool) session('usuario_id') && request()->is('/');
 @endphp
-<body class="@if($isPublicLanding) landing-fullwidth @elseif(!session('usuario_id')) guest-mode @endif">
+<body class="@if($isPublicLanding) landing-fullwidth @elseif(!session('usuario_id')) guest-mode @endif" @if($isAuthenticatedHome) data-keep-sidebar-open="1" @endif>
 
     {{-- ═══ ANTI-FOUC SCRIPT: runs synchronously before first paint ═══ --}}
     <script>
         (function () {
             if (document.body.classList.contains('guest-mode') || document.body.classList.contains('landing-fullwidth')) return;
+            if (document.body.dataset.keepSidebarOpen === '1') return;
             if (localStorage.getItem('sidebar-collapsed') === 'true') {
                 document.body.classList.add('sidebar-collapsed', 'sidebar-no-transition');
             }

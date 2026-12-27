@@ -46,7 +46,8 @@
 
         {{-- BOTÓN PDF --}}
         <a href="{{ route('docentes.pdf', $docente->id_docente) }}"
-           class="px-6 py-3 bg-red-600 rounded-lg text-white font-semibold hover:bg-red-700 transition">
+           class="pg-btn-export-xl">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8l-6-6H6a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
             Exportar PDF
         </a>
 

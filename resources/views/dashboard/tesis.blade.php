@@ -11,7 +11,7 @@
         .main-wrapper { margin-left: 0 !important; width: 100% !important; }
         #scorecards-container { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 0.75rem !important; }
         .rounded-2xl, .rounded-3xl, .rounded-xl { border-radius: 8px !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
-        .print-conclusion-card { background: #ffffff !important; border: 2px solid #0f172a !important; }
+        .print-conclusion-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; border-left: 4px solid #059669 !important; box-shadow: none !important; }
         .print-conclusion-card h2 { color: #0f172a !important; }
         .print-conclusion-card p { color: #334155 !important; }
         .grid > div, #scorecards-container > div { break-inside: avoid !important; page-break-inside: avoid !important; }
@@ -68,7 +68,7 @@
 
             {{-- Exportar PDF --}}
             <button onclick="window.print()" id="btn-print" class="pg-btn-export-xl">
-                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8l-6-6H6a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                 Exportar PDF
             </button>
         </div>
@@ -344,16 +344,42 @@
         @endforeach
     </div>
 
-    {{-- ── CONCLUSIÓN ───────────────────────────────────────────────── --}}
-    <div class="print-conclusion-card bg-gray-900 rounded-3xl shadow-xl border border-gray-800 p-10 text-center relative overflow-hidden mb-16">
-        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay"></div>
-        <div class="relative z-10">
-            <svg class="w-16 h-16 text-yellow-400 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-            <h2 class="text-3xl font-extrabold text-white mb-4">Conclusión Investigativa</h2>
-            <p class="text-white text-lg mx-auto leading-relaxed max-w-md">
-                Los datos confirman que la transición del modelo manual al escaneo por Código QR optimiza la puntualidad
-                y mitiga el ausentismo de forma sólida, validando la hipótesis de investigación.
-            </p>
+    {{-- ── SÍNTESIS EJECUTIVA ───────────────────────────────────────── --}}
+    <div class="print-conclusion-card bg-white border border-slate-200 border-l-4 border-l-emerald-600 rounded-xl shadow-xs p-6 md:p-7 mb-16">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="max-w-2xl">
+                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700">
+                    Síntesis estadística · Pre-Test vs. Post-Test
+                </p>
+                <h2 class="mt-1.5 text-xl font-bold text-slate-900 tracking-tight">
+                    Impacto del Control QR
+                </h2>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                    Comparando el registro manual previo (Dic 2025) frente al escaneo con código QR (Abr 2026) sobre una muestra de {{ $tamañoMuestra }} trabajadores activos, la automatización consolida la puntualidad y reduce la incidencia de inasistencias.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-stretch gap-3 shrink-0">
+                <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 min-w-[152px]">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Puntualidad</p>
+                    <p class="mt-1 text-2xl font-bold tabular-nums {{ $deltaP >= 0 ? 'text-emerald-700' : 'text-rose-600' }}">
+                        {{ $deltaP > 0 ? '+' : '' }}{{ number_format($deltaP, 1) }} <span class="text-xs font-semibold text-slate-500">pts</span>
+                    </p>
+                    <p class="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                        {{ number_format($preP, 1) }}% → {{ number_format($postP, 1) }}%
+                    </p>
+                </div>
+
+                <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 min-w-[152px]">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ausentismo</p>
+                    <p class="mt-1 text-2xl font-bold tabular-nums {{ $deltaAus <= 0 ? 'text-emerald-700' : 'text-rose-600' }}">
+                        {{ $deltaAus > 0 ? '+' : '' }}{{ number_format($deltaAus, 1) }} <span class="text-xs font-semibold text-slate-500">pts</span>
+                    </p>
+                    <p class="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                        {{ number_format($preAus, 1) }}% → {{ number_format($postAus, 1) }}%
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
 

@@ -14,13 +14,13 @@
         <p class="pg-sub">Monitoreo diario del personal educativo y gestión de justificaciones</p>
       </div>
     </div>
-    <div style="display:flex;gap:.6rem;">
+    <div style="display:flex;gap:.5rem;align-items:center;">
       <button id="btn-export-excel-asist" class="pg-btn-export-excel">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 13h8M8 17h5"/></svg>
         Exportar Excel
       </button>
       <a href="{{ route('asistencias.exportar-pdf', request()->query()) }}" class="pg-btn-export-xl">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8l-6-6H6a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
         Exportar PDF
       </a>
     </div>
@@ -28,34 +28,35 @@
 
   {{-- FILTERS --}}
   <div class="pg-card">
-    <form action="{{ route('asistencias.index') }}" method="GET" id="filterForm" class="pg-filters">
-      <select name="per_page" class="pg-select" onchange="this.form.submit()">
-        <option value="10" {{ request('per_page')==10?'selected':'' }}>10 registros</option>
-        <option value="25" {{ request('per_page')==25?'selected':'' }}>25 registros</option>
-        <option value="50" {{ request('per_page')==50?'selected':'' }}>50 registros</option>
-        <option value="100" {{ request('per_page')==100?'selected':'' }}>100 registros</option>
+    <form action="{{ route('asistencias.index') }}" method="GET" id="filterForm" class="pg-filters" style="border-bottom:none;">
+      <select name="per_page" class="pg-select" onchange="this.form.submit()" style="flex-shrink:0;">
+        <option value="10" {{ request('per_page')==10?'selected':'' }}>10 reg.</option>
+        <option value="25" {{ request('per_page')==25?'selected':'' }}>25 reg.</option>
+        <option value="50" {{ request('per_page')==50?'selected':'' }}>50 reg.</option>
+        <option value="100" {{ request('per_page')==100?'selected':'' }}>100 reg.</option>
       </select>
-      <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar personal..." class="pg-input" style="width:14rem;" onchange="this.form.submit()">
-      <input type="date" name="fecha" value="{{ request('fecha') }}" class="pg-input" onchange="this.form.submit()">
-      <select name="estado" class="pg-select" onchange="this.form.submit()">
-        <option value="">Todos los Estados</option>
-        <option value="PUNTUAL" {{ request('estado')==='PUNTUAL'?'selected':'' }}>✅ Puntual</option>
-        <option value="TARDANZA" {{ request('estado')==='TARDANZA'?'selected':'' }}>⚠️ Tardanza</option>
-        <option value="FALTA" {{ request('estado')==='FALTA'?'selected':'' }}>❌ Inasistencia</option>
-        <option value="JUSTIFICADO" {{ request('estado')==='JUSTIFICADO'?'selected':'' }}>📄 Justificado</option>
+      <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar personal..." class="pg-input" style="width:11.5rem;min-width:9.5rem;flex:1 1 10.5rem;max-width:14rem;" onchange="this.form.submit()">
+      <input type="date" name="fecha" value="{{ request('fecha') }}" class="pg-input" style="width:9.25rem;flex-shrink:0;" onchange="this.form.submit()">
+      <select name="estado" class="pg-select" style="flex-shrink:0;" onchange="this.form.submit()">
+        <option value="">Todos los estados</option>
+        <option value="PUNTUAL" {{ request('estado')==='PUNTUAL'?'selected':'' }}>Puntual</option>
+        <option value="TARDANZA" {{ request('estado')==='TARDANZA'?'selected':'' }}>Tardanza</option>
+        <option value="FALTA" {{ request('estado')==='FALTA'?'selected':'' }}>Inasistencia</option>
+        <option value="JUSTIFICADO" {{ request('estado')==='JUSTIFICADO'?'selected':'' }}>Justificado</option>
       </select>
-      <select name="cargo" class="pg-select" onchange="this.form.submit()">
-        <option value="">Todos los Cargos</option>
+      <select name="cargo" class="pg-select" style="flex-shrink:0;" onchange="this.form.submit()">
+        <option value="">Todos los cargos</option>
         @foreach($cargos as $cargo)
           <option value="{{ $cargo }}" {{ request('cargo')==$cargo?'selected':'' }}>{{ ucfirst($cargo) }}</option>
         @endforeach
       </select>
-      <label style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:700;color:#64748b;cursor:pointer;">
-        <input type="checkbox" name="pendiente" value="1" {{ request('pendiente')?'checked':'' }} onchange="this.form.submit()">
+      <label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.76rem;font-weight:500;color:#475569;cursor:pointer;white-space:nowrap;flex-shrink:0;padding:0 .2rem;">
+        <input type="checkbox" name="pendiente" value="1" {{ request('pendiente')?'checked':'' }} onchange="this.form.submit()" style="accent-color:#0f172a;">
         Pendientes
       </label>
-      <a href="{{ route('asistencias.index') }}" class="pg-btn-clear">
-        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Restablecer
+      <a href="{{ route('asistencias.index') }}" class="pg-btn-clear" style="margin-left:auto;">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Restablecer
       </a>
     </form>
   </div>
@@ -88,7 +89,12 @@
         <tr>
           <td>
             <div style="display:flex;align-items:center;gap:.65rem;">
-              <div class="pg-avatar-initials">{{ $ini }}</div>
+              @if($a->docente?->foto_url)
+                <img src="{{ $a->docente->foto_url }}" alt="{{ $a->docente->nombre_completo }}" class="pg-avatar" style="border:1px solid #e2e8f0;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="pg-avatar-initials" style="display:none;">{{ $ini }}</div>
+              @else
+                <div class="pg-avatar-initials">{{ $ini }}</div>
+              @endif
               <div>
                 <p style="font-weight:700;color:#0f172a;margin:0;">{{ $a->docente->nombres??'' }} {{ $a->docente->apellidos??'' }}</p>
                 <p style="font-size:.65rem;color:#94a3b8;margin:0;">DNI: {{ $a->docente->dni??'N/A' }}</p>
