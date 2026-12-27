@@ -16,7 +16,7 @@ class AsistenciaController extends Controller
         $cargos = ['docente', 'auxiliar'];
         $query = Asistencia::with(['docente', 'justificacion.revisiones'])
             ->orderBy('fecha', 'desc')
-            ->orderBy('hora_escaneo', 'desc');
+            ->orderByRaw('hora_escaneo DESC NULLS LAST');
 
         if (strtolower((string) session('nombre_rol')) === 'auxiliar') {
             $usuario = Usuario::find(session('usuario_id'));
@@ -74,7 +74,7 @@ class AsistenciaController extends Controller
             $query->where('id_docente', -1);
         }
         $query->orderBy('fecha', 'desc')
-            ->orderBy('hora_escaneo', 'desc');
+            ->orderByRaw('hora_escaneo DESC NULLS LAST');
 
         if ($request->filled('estado')) {
             $query->where('estado_asist', strtoupper($request->estado));

@@ -79,7 +79,7 @@ class HomeController extends Controller
             $stats['recentMarcaciones'] = Asistencia::with('docente')
                 ->whereRaw('duplicado IS FALSE')
                 ->orderBy('fecha', 'desc')
-                ->orderBy('hora_escaneo', 'desc')
+                ->orderByRaw('hora_escaneo DESC NULLS LAST')
                 ->limit(5)
                 ->get();
         } catch (Throwable $e) {

@@ -44,7 +44,7 @@ class JustificacionController extends Controller
 
     public function edit($id)
     {
-        $justificacion = Justificacion::with('revisiones')->findOrFail($id);
+        $justificacion = Justificacion::with(['revisiones.director', 'asistencia.docente'])->findOrFail($id);
         $editable = $justificacion->revisiones->isEmpty();
 
         return view('justificaciones.edit', compact('justificacion', 'editable'));
@@ -89,7 +89,7 @@ class JustificacionController extends Controller
 
     public function show($id)
     {
-        $justificacion = Justificacion::with(['revisiones', 'asistencia.docente'])->findOrFail($id);
+        $justificacion = Justificacion::with(['revisiones.director', 'asistencia.docente'])->findOrFail($id);
         return view('justificaciones.show', compact('justificacion'));
     }
 }
