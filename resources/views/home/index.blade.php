@@ -14,90 +14,113 @@
     <div class="pg-wrap">
         <div class="mx-auto max-w-7xl space-y-6">
 
-            {{-- Encabezado del workspace --}}
-            <div class="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
-                <div>
-                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                        {{ config('app.institution_name') }} · Rol {{ ucfirst($rolLower ?: 'usuario') }}
-                    </p>
-                    <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                        Resumen Institucional
-                    </h1>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Estado operativo actual y últimas marcaciones registradas en la base de datos.
-                    </p>
-                </div>
+            {{-- Encabezado ejecutivo con identidad visual --}}
+            <div class="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 px-6 py-6 text-white shadow-sm"
+                 style="background: linear-gradient(125deg, #0f172a 0%, #1e293b 65%, #0f172a 100%);">
+                <div class="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-20"
+                     style="background: radial-gradient(circle, #f97316, transparent 70%);"></div>
+                <div class="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-orange-400">
+                            {{ config('app.institution_name') }} · Rol {{ ucfirst($rolLower ?: 'usuario') }}
+                        </p>
+                        <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-white">
+                            Resumen Institucional
+                        </h1>
+                        <p class="mt-1 text-sm text-slate-300">
+                            Panorama en vivo de puntualidad, asistencia efectiva y últimas marcaciones QR.
+                        </p>
+                    </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    @if($esDirector)
-                        <a href="{{ route('director.justificaciones') }}" class="pg-btn-export-excel">
-                            Justificaciones
-                            @if($justificacionesPendientes > 0)
-                                <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 tabular-nums">
-                                    {{ $justificacionesPendientes }}
-                                </span>
-                            @endif
-                        </a>
-                        <a href="{{ route('asistencias.index') }}" class="pg-btn-export-xl">
-                            Ver asistencias
-                        </a>
-                        <a href="{{ route('dashboard.tesis') }}" class="pg-btn-new">
-                            Dashboard Tesis →
-                        </a>
-                    @else
-                        <a href="{{ route('asistencias.personal') }}" class="pg-btn-export-excel">
-                            Mis asistencias
-                        </a>
-                        <a href="{{ route('asistencia.escanear') }}" class="pg-btn-new">
-                            Abrir escáner QR →
-                        </a>
-                    @endif
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        @if($esDirector)
+                            <a href="{{ route('director.justificaciones') }}"
+                               class="inline-flex h-9 items-center gap-2 rounded-lg border border-amber-400/30 bg-amber-500/15 px-3.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25">
+                                Justificaciones
+                                @if($justificacionesPendientes > 0)
+                                    <span class="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950 tabular-nums">
+                                        {{ $justificacionesPendientes }}
+                                    </span>
+                                @endif
+                            </a>
+                            <a href="{{ route('asistencias.index') }}"
+                               class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-3.5 text-xs font-semibold text-slate-100 transition hover:bg-slate-700">
+                                Ver asistencias
+                            </a>
+                            <a href="{{ route('dashboard.tesis') }}"
+                               class="inline-flex h-9 items-center gap-2 rounded-lg bg-orange-500 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-orange-600">
+                                Dashboard Tesis →
+                            </a>
+                        @else
+                            <a href="{{ route('asistencias.personal') }}"
+                               class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-3.5 text-xs font-semibold text-slate-100 transition hover:bg-slate-700">
+                                Mis asistencias
+                            </a>
+                            <a href="{{ route('asistencia.escanear') }}"
+                               class="inline-flex h-9 items-center gap-2 rounded-lg bg-orange-500 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-orange-600">
+                                Abrir escáner QR →
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </div>
 
-            {{-- KPIs reales --}}
+            {{-- KPIs con la paleta ejecutiva del Dashboard Tesis --}}
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div class="rounded-xl border border-slate-200 border-t-2 border-t-slate-900 bg-white p-5 shadow-2xs">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-semibold text-slate-500">Personal activo</p>
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        </span>
+                {{-- Asistencia efectiva --}}
+                <div class="relative overflow-hidden rounded-2xl p-5 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+                     style="background: linear-gradient(135deg, #10B981, #0D9488);">
+                    <div class="pointer-events-none absolute -right-4 -top-4 opacity-15">
+                        <svg class="h-24 w-24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
-                    <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{{ $totalDocentes }}</p>
-                    <p class="mt-1 text-xs text-slate-400">Credenciales QR en memoria</p>
+                    <p class="relative z-10 text-[11px] font-bold uppercase tracking-widest text-emerald-100">Asistencia efectiva</p>
+                    <p class="relative z-10 mt-2 text-4xl font-black tracking-tight tabular-nums">{{ number_format($asistenciaPost, 1) }}%</p>
+                    <div class="relative z-10 mt-3 flex items-center justify-between border-t border-white/20 pt-2.5 text-[11px] font-semibold text-emerald-50">
+                        <span>{{ $periodoPostLabel }}</span>
+                        <span class="rounded bg-black/15 px-1.5 py-0.5 tabular-nums">{{ number_format($totalAsistencias) }} reg.</span>
+                    </div>
                 </div>
-                <div class="rounded-xl border border-slate-200 border-t-2 border-t-emerald-500 bg-white p-5 shadow-2xs">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-semibold text-slate-500">Puntualidad ({{ $periodoPostLabel }})</p>
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </span>
+
+                {{-- Puntualidad --}}
+                <div class="relative overflow-hidden rounded-2xl p-5 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+                     style="background: linear-gradient(135deg, #3B82F6, #4F46E5);">
+                    <div class="pointer-events-none absolute -right-4 -top-4 opacity-15">
+                        <svg class="h-24 w-24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
-                    <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{{ number_format($puntualidadPost, 1) }}%</p>
-                    <p class="mt-1 text-xs font-semibold {{ $deltaPuntualidad >= 0 ? 'text-emerald-700' : 'text-rose-600' }} tabular-nums">
-                        {{ $deltaPuntualidad >= 0 ? '+' : '' }}{{ number_format($deltaPuntualidad, 1) }} pts vs. {{ $periodoPreLabel }}
-                    </p>
+                    <p class="relative z-10 text-[11px] font-bold uppercase tracking-widest text-blue-100">Puntualidad</p>
+                    <p class="relative z-10 mt-2 text-4xl font-black tracking-tight tabular-nums">{{ number_format($puntualidadPost, 1) }}%</p>
+                    <div class="relative z-10 mt-3 flex items-center justify-between border-t border-white/20 pt-2.5 text-[11px] font-semibold text-blue-50">
+                        <span>vs. {{ $periodoPreLabel }}</span>
+                        <span class="rounded bg-black/15 px-1.5 py-0.5 tabular-nums">{{ $deltaPuntualidad >= 0 ? '+' : '' }}{{ number_format($deltaPuntualidad, 1) }} pts</span>
+                    </div>
                 </div>
-                <div class="rounded-xl border border-slate-200 border-t-2 border-t-blue-500 bg-white p-5 shadow-2xs">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-semibold text-slate-500">Asistencia efectiva</p>
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        </span>
+
+                {{-- Personal activo --}}
+                <div class="relative overflow-hidden rounded-2xl p-5 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+                     style="background: linear-gradient(135deg, #0F172A, #334155);">
+                    <div class="pointer-events-none absolute -right-4 -top-4 opacity-15">
+                        <svg class="h-24 w-24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     </div>
-                    <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{{ number_format($asistenciaPost, 1) }}%</p>
-                    <p class="mt-1 text-xs text-slate-400 tabular-nums">{{ number_format($totalAsistencias) }} registros totales</p>
+                    <p class="relative z-10 text-[11px] font-bold uppercase tracking-widest text-slate-300">Personal activo</p>
+                    <p class="relative z-10 mt-2 text-4xl font-black tracking-tight tabular-nums">{{ $totalDocentes }}</p>
+                    <div class="relative z-10 mt-3 flex items-center justify-between border-t border-white/15 pt-2.5 text-[11px] font-semibold text-slate-300">
+                        <span>Padrón habilitado</span>
+                        <span class="rounded bg-orange-500/25 px-1.5 py-0.5 text-orange-200">QR Base64</span>
+                    </div>
                 </div>
-                <div class="rounded-xl border border-slate-200 border-t-2 border-t-amber-500 bg-white p-5 shadow-2xs">
-                    <div class="flex items-center justify-between">
-                        <p class="text-xs font-semibold text-slate-500">Justificaciones pendientes</p>
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </span>
+
+                {{-- Justificaciones pendientes --}}
+                <div class="relative overflow-hidden rounded-2xl p-5 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+                     style="background: linear-gradient(135deg, #F59E0B, #EA580C);">
+                    <div class="pointer-events-none absolute -right-4 -top-4 opacity-15">
+                        <svg class="h-24 w-24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
-                    <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{{ $justificacionesPendientes }}</p>
-                    <p class="mt-1 text-xs text-slate-400">Cola de revisión de Dirección</p>
+                    <p class="relative z-10 text-[11px] font-bold uppercase tracking-widest text-amber-100">Por revisar</p>
+                    <p class="relative z-10 mt-2 text-4xl font-black tracking-tight tabular-nums">{{ $justificacionesPendientes }}</p>
+                    <div class="relative z-10 mt-3 flex items-center justify-between border-t border-white/20 pt-2.5 text-[11px] font-semibold text-amber-50">
+                        <span>Justificaciones</span>
+                        <span class="rounded bg-black/15 px-1.5 py-0.5">Pendientes</span>
+                    </div>
                 </div>
             </div>
 
