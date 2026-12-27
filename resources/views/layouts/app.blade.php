@@ -646,6 +646,8 @@
 
         .pg-table tbody td:last-child {
             padding-right: 1.25rem;
+            text-align: right;
+            white-space: nowrap;
         }
 
         /* Badges */
@@ -696,46 +698,79 @@
         .btn-act {
             display: inline-flex;
             align-items: center;
-            gap: .3rem;
-            padding: .3rem .8rem;
+            justify-content: center;
+            gap: .35rem;
+            height: 1.95rem;
+            padding: 0 .75rem;
             border-radius: .5rem;
-            font-size: .7rem;
-            font-weight: 800;
+            font-size: .72rem;
+            font-weight: 600;
             text-decoration: none;
-            border: none;
+            border: 1px solid transparent;
             cursor: pointer;
+            white-space: nowrap;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            transition: opacity .15s;
+            transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
         }
 
         .btn-act:hover {
-            opacity: .85;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
         }
 
         .btn-act-view {
-            background: #dcfce7;
-            color: #15803d;
+            background: #ffffff;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .btn-act-view:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
         }
 
         .btn-act-edit {
-            background: #dbeafe;
+            background: #eff6ff;
+            border-color: #bfdbfe;
             color: #1d4ed8;
         }
 
+        .btn-act-edit:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
         .btn-act-del {
-            background: #fee2e2;
-            color: #b91c1c;
+            background: #fff1f2;
+            border-color: #fecdd3;
+            color: #be123c;
+        }
+
+        .btn-act-del:hover {
+            background: #ffe4e6;
+            border-color: #fda4af;
         }
 
         .btn-act-just {
             background: #fff7ed;
+            border-color: #fed7aa;
             color: #c2410c;
+        }
+
+        .btn-act-just:hover {
+            background: #ffedd5;
+            border-color: #fdba74;
         }
 
         .btn-act-detail {
             background: #fff;
-            border: 1px solid #e2e8f0 !important;
-            color: #475569;
+            border-color: #e2e8f0 !important;
+            color: #334155;
+        }
+
+        .btn-act-detail:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1 !important;
+            color: #0f172a;
         }
 
         /* Table footer */

@@ -116,31 +116,56 @@
               <td><span class="badge {{ $stBadge }}">{{ ucfirst(strtolower($a->estado_asist)) }}</span></td>
               <td>
                 @if(strtoupper($a->estado_asist)==='PUNTUAL')
-                  <span style="color:#cbd5e1;font-size:.7rem;">—</span>
+                  <span class="text-slate-300 text-xs">—</span>
                 @elseif($a->justificacion)
-                  @php $jEstMap=['Pendiente'=>'badge-yellow','Aprobado'=>'badge-green','Rechazado'=>'badge-red']; @endphp
-                  <span class="badge {{ $jEstMap[$a->justificacion->estado]??'badge-gray' }}">{{ $a->justificacion->estado }}</span>
-                  @if($a->justificacion->revisiones->isNotEmpty())
-                    @php $rev=$a->justificacion->revisiones->last(); @endphp
-                    <button onclick="document.getElementById('obs-{{$a->id_asistencia}}').classList.toggle('hidden')" style="background:none;border:none;color:#2563eb;font-size:.68rem;font-weight:700;cursor:pointer;margin-top:.25rem;display:block;">Ver obs.</button>
-                    <div id="obs-{{$a->id_asistencia}}" class="hidden" style="margin-top:.3rem;padding:.4rem .6rem;background:#f8fafc;border-left:3px solid #ea580c;border-radius:.35rem;font-size:.68rem;color:#334155;max-width:12rem;">{{ $rev->observacion??'Sin observación' }}</div>
-                  @endif
+                  @php
+                    $jEstMap = ['Pendiente' => 'badge-yellow', 'Aprobado' => 'badge-green', 'Rechazado' => 'badge-red'];
+                    $rev = $a->justificacion->revisiones->last();
+                  @endphp
+                  <div class="inline-flex flex-wrap items-center gap-2">
+                    <span class="badge {{ $jEstMap[$a->justificacion->estado] ?? 'badge-gray' }}">{{ $a->justificacion->estado }}</span>
+                    @if($rev && !empty($rev->observacion))
+                      <button type="button"
+                              data-estado="{{ $a->justificacion->estado }}"
+                              data-fecha="{{ \Carbon\Carbon::parse($a->fecha)->format('d/m/Y') }}"
+                              data-obs="{{ $rev->observacion }}"
+                              data-url="{{ route('justificaciones.show', $a->justificacion->id_justificacion) }}"
+                              onclick="openObsModal(this)"
+                              class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-900 transition cursor-pointer">
+                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-2 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+                        Ver obs.
+                      </button>
+                    @endif
+                  </div>
                 @else
                   @if(in_array(strtoupper($a->estado_asist),['TARDANZA','FALTA']))
-                    <span style="color:#94a3b8;font-size:.68rem;font-style:italic;">Sin justificación</span>
+                    <span class="text-slate-400 text-xs italic">Sin justificación</span>
                   @endif
                 @endif
               </td>
               <td>
+                <div class="flex items-center justify-end gap-1.5">
                 @if($a->justificacion)
                   @if(in_array($a->justificacion->estado,['Aprobado','Rechazado']))
-                    <a href="{{ route('justificaciones.show', $a->justificacion->id_justificacion) }}" class="btn-act btn-act-view">Ver</a>
+                    <a href="{{ route('justificaciones.show', $a->justificacion->id_justificacion) }}" class="btn-act btn-act-view">
+                      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                      Ver detalle
+                    </a>
                   @else
-                    <a href="{{ route('justificaciones.edit', $a->justificacion->id_justificacion) }}" class="btn-act btn-act-edit">Ver / Editar</a>
+                    <a href="{{ route('justificaciones.edit', $a->justificacion->id_justificacion) }}" class="btn-act btn-act-edit">
+                      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                      Ver / Editar
+                    </a>
                   @endif
                 @elseif(in_array(strtoupper($a->estado_asist),['TARDANZA','FALTA']))
-                  <button type="button" onclick="openJustificacionModal({{ $a->id_asistencia }})" class="btn-act btn-act-just">Justificar</button>
+                  <button type="button" onclick="openJustificacionModal({{ $a->id_asistencia }})" class="btn-act btn-act-just">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    Justificar
+                  </button>
+                @else
+                  <span class="text-slate-300 text-xs">—</span>
                 @endif
+                </div>
               </td>
             </tr>
           @empty
@@ -155,14 +180,46 @@
   </div>
 </div>
 
+{{-- Modal de Observación de Dirección --}}
+<div id="modalObservacion" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeObsModal()"></div>
+    <div class="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div id="obsModalStripe" class="h-1.5 w-full bg-emerald-500"></div>
+        <div class="p-6">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-base font-bold text-slate-900">Observación de Dirección</h3>
+                        <span id="obsModalBadge" class="badge badge-green">Aprobado</span>
+                    </div>
+                    <p id="obsModalFecha" class="mt-0.5 text-xs text-slate-500">Asistencia</p>
+                </div>
+                <button type="button" onclick="closeObsModal()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer transition">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <blockquote id="obsModalTexto" class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700"></blockquote>
+            <div class="mt-5 flex items-center justify-end gap-2">
+                <button type="button" onclick="closeObsModal()" class="pg-btn-export-excel">Cerrar</button>
+                <a id="obsModalLink" href="#" class="pg-btn-new">Ver detalle completo →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Modal de Justificacion --}}
-<div id="modalJustificacion" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
-    <div class="bg-white rounded-lg shadow-lg w-full max-w-md relative">
+<div id="modalJustificacion" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="closeJustificacionModal()"></div>
+    <div class="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div class="h-1.5 w-full bg-gradient-to-r from-orange-500 to-amber-500"></div>
         {{-- Header --}}
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 class="text-lg font-bold text-gray-800">Enviar Justificacion</h2>
-            <button type="button" onclick="closeJustificacionModal()" class="text-gray-400 hover:text-gray-600 cursor-pointer transition-colors">
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Enviar Justificación</h2>
+                <p class="text-xs text-slate-500">Adjunta el sustento para evaluación de Dirección</p>
+            </div>
+            <button type="button" onclick="closeJustificacionModal()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer transition-colors">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
         </div>
 
@@ -173,22 +230,24 @@
                 <input type="hidden" name="id_asistencia" id="modal_id_asistencia">
 
                 <div class="mb-4">
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Motivo de la justificacion</label>
-                    <textarea name="motivo" rows="3" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Explique brevemente el motivo de su tardanza o inasistencia..." required></textarea>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Motivo de la justificación</label>
+                    <textarea name="motivo" rows="3" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/15 focus:outline-none transition" placeholder="Explique brevemente el motivo de su tardanza o inasistencia..." required></textarea>
                 </div>
 
                 <div class="mb-2">
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Archivo Adjunto (PDF, JPG, PNG)</label>
-                    <input type="file" name="archivo" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-sm text-gray-500 file:cursor-pointer file:bg-orange-50 file:text-orange-700 file:border-0 file:rounded-md file:px-4 file:py-2 file:mr-3 hover:file:bg-orange-100 transition-colors" required>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Archivo Adjunto (PDF, JPG, PNG)</label>
+                    <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3">
+                        <input type="file" name="archivo" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs text-slate-600 file:cursor-pointer file:bg-slate-900 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1.5 file:mr-3 file:font-semibold hover:file:bg-slate-800 transition-colors" required>
+                    </div>
                 </div>
 
                 {{-- Footer con botones --}}
-                <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
-                    <button type="button" onclick="closeJustificacionModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 font-semibold text-sm cursor-pointer transition-colors">
+                <div class="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeJustificacionModal()" class="pg-btn-export-excel">
                         Cancelar
                     </button>
-                    <button type="submit" class="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-md font-semibold text-sm cursor-pointer transition-colors">
-                        Enviar Justificacion
+                    <button type="submit" class="inline-flex h-9 items-center rounded-lg bg-orange-500 hover:bg-orange-600 px-4 text-xs font-semibold text-white cursor-pointer transition-colors">
+                        Enviar justificación
                     </button>
                 </div>
             </form>
@@ -201,6 +260,23 @@
 <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script>
+function openObsModal(btn) {
+    var estado = btn.dataset.estado || '';
+    var badge = document.getElementById('obsModalBadge');
+    var stripe = document.getElementById('obsModalStripe');
+    badge.textContent = estado;
+    badge.className = 'badge ' + (estado === 'Aprobado' ? 'badge-green' : (estado === 'Rechazado' ? 'badge-red' : 'badge-yellow'));
+    stripe.className = 'h-1.5 w-full ' + (estado === 'Aprobado' ? 'bg-emerald-500' : (estado === 'Rechazado' ? 'bg-rose-500' : 'bg-amber-400'));
+    document.getElementById('obsModalFecha').textContent = 'Asistencia del ' + (btn.dataset.fecha || '');
+    document.getElementById('obsModalTexto').textContent = '"' + (btn.dataset.obs || 'Sin observación registrada.') + '"';
+    document.getElementById('obsModalLink').href = btn.dataset.url || '#';
+    document.getElementById('modalObservacion').classList.remove('hidden');
+}
+
+function closeObsModal() {
+    document.getElementById('modalObservacion').classList.add('hidden');
+}
+
 function openJustificacionModal(idAsistencia) {
     document.getElementById('modal_id_asistencia').value = idAsistencia;
     document.getElementById('modalJustificacion').classList.remove('hidden');
@@ -210,6 +286,10 @@ function closeJustificacionModal() {
     document.getElementById('modalJustificacion').classList.add('hidden');
     document.getElementById('modal_id_asistencia').value = '';
 }
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeObsModal(); closeJustificacionModal(); }
+});
 
 $(document).ready(function(){
     var t=$('#tabla-asistencias').DataTable({
