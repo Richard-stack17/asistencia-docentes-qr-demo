@@ -33,7 +33,7 @@ class DirectorJustificacionController extends Controller
         ];
         $counts['Todos'] = array_sum($counts);
 
-        $justificaciones = Justificacion::with(['asistencia.docente', 'revision'])
+        $baseQuery = Justificacion::with(['asistencia.docente', 'revision'])
             ->when($estadoActivo !== '', fn ($q) => $q->whereRaw('LOWER(estado) = ?', [strtolower($estadoActivo)]))
             ->when($request->filled('fecha'), function ($q) use ($request) {
                 $q->whereHas('asistencia', function ($sub) use ($request) {
@@ -41,10 +41,12 @@ class DirectorJustificacionController extends Controller
                 });
             })
             ->orderByRaw("CASE WHEN LOWER(estado) = 'pendiente' THEN 1 WHEN LOWER(estado) = 'aprobado' THEN 2 ELSE 3 END")
-            ->orderBy('fecha_envio', 'desc')
-            ->get();
+            ->orderBy('fecha_envio', 'desc');
 
-        return view('director.justificaciones', compact('justificaciones', 'counts', 'estadoActivo'));
+        $justificacionesExport = (clone $baseQuery)->get();
+        $justificaciones = $baseQuery->paginate(5)->withQueryString();
+
+        return view('director.justificaciones', compact('justificaciones', 'justificacionesExport', 'counts', 'estadoActivo'));
     }
 
     public function resolver(Request $request, $id)

@@ -243,7 +243,19 @@
             @endforelse
         </div>
 
-        {{-- TABLA OCULTA para exportación DataTables --}}
+        {{-- PAGINACIÓN (5 por página) --}}
+        @if($justificaciones->total() > 0)
+            <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs">
+                <p class="text-xs font-medium text-slate-500 tabular-nums">
+                    Mostrando <strong class="font-semibold text-slate-900">{{ $justificaciones->firstItem() }}–{{ $justificaciones->lastItem() }}</strong> de <strong class="font-semibold text-slate-900">{{ $justificaciones->total() }}</strong> solicitudes
+                </p>
+                <div>
+                    {{ $justificaciones->appends(request()->query())->links('pagination::tailwind') }}
+                </div>
+            </div>
+        @endif
+
+        {{-- TABLA OCULTA para exportación DataTables (todos los registros filtrados) --}}
         <table id="tabla-justificaciones-export" class="hidden">
             <thead>
                 <tr>
@@ -257,7 +269,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($justificaciones as $j)
+                @foreach($justificacionesExport ?? $justificaciones as $j)
                     <tr>
                         <td>{{ $j->asistencia->docente->nombres ?? '' }} {{ $j->asistencia->docente->apellidos ?? '' }}</td>
                         <td>{{ $j->asistencia->docente->dni ?? '' }}</td>
